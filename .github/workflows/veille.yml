@@ -41,10 +41,10 @@ jobs:
           out = json.load(open("docs/data/veille/outbox.json"))
           for a in out:
               title, body = a["title"], a["body"]
-              subprocess.run(["gh","issue","create","--title",f"❄️ {title}","--body",body+"\n\nVoir l'application, onglet Veille.","--label","alerte-froid"],check=False)
+              subprocess.run(["gh","issue","create","--title",f"❄️ {title}","--body","@Gregguuus "+body+"\n\nVoir l'application, onglet Veille : https://gregguuus.github.io/Meteo-2026/","--label","alerte-froid","--assignee","Gregguuus"],check=False)
               t = os.environ.get("NTFY_TOPIC")
               if t:
-                  req = urllib.request.Request(f"https://ntfy.sh/{t}", data=body.encode(), headers={"Title": title.encode("utf-8").decode("latin-1","ignore"), "Tags": "snowflake"})
+                  req = urllib.request.Request(f"https://ntfy.sh/{t}", data=body.encode(), headers={"Title": title.encode("utf-8").decode("latin-1","ignore"), "Tags": "snowflake", "Click": "https://gregguuus.github.io/Meteo-2026/"})
                   try: urllib.request.urlopen(req, timeout=15)
                   except Exception as e: print("ntfy:", e)
           PY

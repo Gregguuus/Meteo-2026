@@ -1,0 +1,16 @@
+{
+ "generated": "2026-12-04T21:30+00:00",
+ "author": "Claude (analyse manuelle, première exécution)",
+ "summary": "Pas de signal de froid durable à ce stade. Météo-France (bulletin du 3 décembre) privilégie un trimestre décembre–février plus chaud et plus pluvieux que la normale sur la France, avec des pressions plus basses que la normale sur l'Europe de l'Ouest, donc un temps agité et doux plutôt que continental. Des épisodes frais ponctuels restent possibles. Côté stratosphère, le vortex est de force normale et les modèles ne prévoient pas de réchauffement soudain dans les 2 semaines : rien n'annonce une bascule vers le froid avant la mi-décembre.",
+ "alert": {"level": 0, "reason": "Aucun critère d'alerte franchi : pas de froid continental, pas de NAO/AO fortement négatives, pas de perturbation du vortex annoncée à 2 semaines."},
+ "checks": [
+  {"claim": "Trimestre déc.–fév. plus chaud que la normale en France (tendance la plus probable), plus pluvieux, pressions plus basses sur l'Europe de l'Ouest.", "status": "confirmé", "source": "Météo-France, « Les tendances à trois mois », 3 décembre 2026", "url": "https://meteofrance.fr/actualite/publications/les-tendances-climatiques-trois-mois", "note": "Cohérent avec notre calcul SEAS5 (anomalie ≈ +1,5 K sur déc.–fév.). Fiabilité limitée : maille ≥ 1 000 km, meilleure pour la température que pour la pluie."},
+  {"claim": "Vortex polaire de force normale (≈ 31 m/s à 10 hPa, 60 °N), renforcement prévu, risque de SSW à 2 semaines ≈ 0 %.", "status": "confirmé (source secondaire)", "source": "severe-weather.eu, mise à jour du 4 décembre 2026 (ECMWF, GFS, AIFS, GEFS)", "url": "https://www.severe-weather.eu/polar-vortex-forecast/", "note": "Cohérent avec notre proxy à 30 hPa (≈ 20 m/s, « vortex établi »). Site privé de prévision, pas un organisme officiel."},
+  {"claim": "Un réchauffement stratosphérique précoce aurait perturbé le vortex en novembre 2026 pendant un fort El Niño.", "status": "non vérifié", "source": "watchers.news (relais), à recouper avec NOAA/ECMWF", "url": "https://watchers.news/epicenter/el-nino-polar-vortex-stratospheric-warming/", "note": "Source secondaire non scientifique. Le lien El Niño ↔ vortex est réel mais indirect et variable selon les études."}
+ ],
+ "implications": {
+  "paris": "Gel peu probable à court terme ; l'îlot de chaleur urbain garde Paris plus doux que la campagne la nuit.",
+  "val_d_oise": "Quelques nuits proches de 0 °C possibles (voir risques à 10 jours), sans épisode de froid soutenu annoncé."
+ },
+ "watch": ["Prochaine mise à jour SEAS5 (ECMWF) : début janvier", "Évolution du vortex à 10 hPa autour du 14 décembre", "NAO/AO prévues par GEFS (passage sous −1,5 = alerte)"]
+}

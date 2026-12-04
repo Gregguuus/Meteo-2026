@@ -28,12 +28,12 @@ const cond = (k) => COND[k] || ["", "", ""];
 const tmp = (t, d = 0) => (t == null ? '<span class="tmp">–</span>' : `<span class="tmp" style="--c:${tempColor(t)};--ink-c:${tempInk(t)}">${num(t, d)}°</span>`);
 
 /* ------------------------------------------------------------------ état & données */
-const S = { tab: store.get("tab", "today"), site: store.get("site", "vo"), journal: [], veille: null, live: {}, month: null, by: "2026", sheet: null };
+const S = { analyse: null, tab: store.get("tab", "today"), site: store.get("site", "vo"), journal: [], veille: null, live: {}, month: null, by: "2026", sheet: null };
 const extra = () => store.get("mj-extra", {});
 const allDays = () => { const m = new Map(S.journal.map((r) => [r.d, r])); for (const [d, r] of Object.entries(extra())) m.set(d, r); return [...m.values()].sort((a, b) => (a.d < b.d ? -1 : 1)); };
 async function load() {
-  const [j, v] = await Promise.all([fetch("data/journal.json").then((r) => r.json()).catch(() => []), fetch("data/veille/latest.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
-  S.journal = j; S.veille = v;
+  const [j, v, a] = await Promise.all([fetch("data/journal.json").then((r) => r.json()).catch(() => []), fetch("data/veille/latest.json").then((r) => (r.ok ? r.json() : null)).catch(() => null), fetch("data/analyse.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+  S.journal = j; S.veille = v; S.analyse = a;
   const last = allDays().at(-1); S.month = (last?.d || new Date().toISOString().slice(0, 10)).slice(0, 7);
 }
 const WMO = (c) => (c === 0 ? "soleil" : c <= 2 ? "voile" : c === 3 ? "nuageux" : c <= 48 ? "brouillard" : c <= 67 || (c >= 80 && c <= 82) ? "pluie" : c <= 77 || c === 85 || c === 86 ? "neige" : "orage");
@@ -164,6 +164,22 @@ function ensChart() {
     hlines: [{ y: 0 }], xticks: [0, 4, 8, 12].filter((i) => i < n), xlab: (i) => { const d = dt(vo[i].d); return `${JOURS[d.getDay()]} ${d.getDate()}`; } })}
     <div class="legendrow"><span><i style="background:#0b64c8"></i>Val-d'Oise (médiane, 10–90 %)</span><span><i style="background:#e4552b"></i>Paris</span><span><i style="background:#0b64c8;opacity:.6"></i>ECMWF</span><span><i style="background:#6b4fbf"></i>GEFS</span></div></div>`;
 }
+function analyseHTML() {
+  const A = S.analyse; if (!A) return "";
+  const col = { "confirmé": "ok", "non vérifié": "mid" }, cls = (st) => (st.startsWith("confirmé") ? "ok" : st.startsWith("non") ? "mid" : "info");
+  return `<div class="sec">Analyse du jour<span class="muted" style="font-size:13px;font-weight:400">${esc(ago(A.generated))}</span></div><div class="card pad"><p style="margin:0 0 8px">${esc(A.summary)}</p>
+  ${A.alert?.level ? `<p><b>Alerte niveau ${A.alert.level} :</b> ${esc(A.alert.reason)}</p>` : `<p class="small" style="margin:0 0 8px">${esc(A.alert?.reason || "")}</p>`}
+  <button class="row" data-a="analyse" style="padding:8px 0"><div class="main"><div class="t">Vérifications et sources (${(A.checks || []).length})</div></div>${I.chev}</button></div>`;
+}
+function openAnalyse() {
+  const A = S.analyse; if (!A) return;
+  openSheet(`<div class="sheet-head"><span></span><h2>Analyse du jour</h2><button class="r" data-a="close">OK</button></div>
+  <div class="card pad"><p style="margin:0">${esc(A.summary)}</p></div>
+  <h3>Vérifications</h3><div class="group plain">${(A.checks || []).map((c) => `<a class="row srcrow" style="align-items:flex-start" href="${esc(c.url)}" target="_blank" rel="noopener"><div class="main"><div class="t" style="white-space:normal">${esc(c.claim)}</div><div class="s">${esc(c.source)}<br>${esc(c.note || "")}</div></div><span class="chk ${c.status.startsWith("confirmé") ? "ok" : c.status.startsWith("non") ? "mid" : "info"}">${esc(c.status.split(" (")[0])}</span></a>`).join("")}</div>
+  <h3>Implications</h3><div class="card pad"><div class="kv"><span>Paris</span><span style="text-align:right">${esc(A.implications?.paris || "–")}</span><span>Val-d'Oise</span><span style="text-align:right">${esc(A.implications?.val_d_oise || "–")}</span></div></div>
+  ${(A.watch || []).length ? `<h3>À surveiller</h3><div class="group plain">${A.watch.map((w) => `<div class="row"><div class="main"><div class="t" style="white-space:normal">${esc(w)}</div></div></div>`).join("")}</div>` : ""}
+  <p class="foot">Rédigé par Claude à partir de sources publiques. Les affirmations marquées « non vérifié » ne sont pas confirmées par une source officielle.</p>`);
+}
 function viewVeille() {
   const V = S.veille;
   if (!V) return `<div class="lt"><h1>Veille</h1></div><div class="card empty">La veille n'a pas encore tourné.<br>Active le workflow « Veille froid » dans GitHub Actions (voir README).</div>`;
@@ -176,7 +192,7 @@ function viewVeille() {
   return `<div class="lt"><div><div class="eyebrow">Île-de-France · Paris / Val-d'Oise</div><h1>Veille</h1></div><button class="icon-btn" data-a="settings" aria-label="Réglages">${I.gear}</button></div>
   <div class="card pad"><div class="eyebrow">Signal froid</div><div class="big">${esc(hl.label)}</div><span class="meter" data-l="${lvl}"><i></i><i></i><i></i><i></i></span>
   <p class="foot" style="margin:10px 0 0">Score ${hl.score}/100 · mise à jour ${ago(V.generated)}${stale.length ? ` · <span class="stale">${stale.length} source(s) indisponible(s)</span>` : ""}</p></div>
-  <div class="sec">Alertes</div>${al}
+  ${analyseHTML()}<div class="sec">Alertes</div>${al}
   <div class="sec">Indicateurs</div><div class="group">${list}</div>
   <p class="foot">Le score pondère ensembles 40 %, NAO/AO 15 %, vortex 15 %, jet 10 %, SEAS5 10 %, vigilance 10 %. ENSO et SST sont affichés pour contexte, sans poids.</p>
   <div class="sec">Minimales · 15 jours</div>${ensChart()}
@@ -361,6 +377,7 @@ document.addEventListener("click", (e) => {
   else if (a === "site") { S.site = v; store.set("site", v); render(); }
   else if (a === "sig") openSignal(v);
   else if (a === "sources") openSources();
+  else if (a === "analyse") openAnalyse();
   else if (a === "alerts-info") openAlertsInfo();
   else if (a === "settings") openSettings();
   else if (a === "close") closeSheet();

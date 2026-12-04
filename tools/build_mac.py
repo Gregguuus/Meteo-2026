@@ -21,8 +21,8 @@ async function net(url) {
   const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.text();
 }""")
 js = must(js, "localStorage.setItem(k, JSON.stringify(v))", "{ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }")
-js = must(js, "const [j, v] = await Promise.all([fetch(\"data/journal.json\").then((r) => r.json()).catch(() => []), fetch(\"data/veille/latest.json\").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);\n  S.journal = j; S.veille = v;",
- "const c = store.get(\"mac-cache\", null), fresh = c && c.veille && c.veille.generated > (EMBED.veille?.generated || \"\");\n  S.journal = fresh ? c.journal : EMBED.journal; S.veille = fresh ? c.veille : EMBED.veille;")
+js = must(js, "const [j, v, a] = await Promise.all([fetch(\"data/journal.json\").then((r) => r.json()).catch(() => []), fetch(\"data/veille/latest.json\").then((r) => (r.ok ? r.json() : null)).catch(() => null), fetch(\"data/analyse.json\").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);\n  S.journal = j; S.veille = v; S.analyse = a;",
+ "const c = store.get(\"mac-cache\", null), fresh = c && c.veille && c.veille.generated > (EMBED.veille?.generated || \"\");\n  S.journal = fresh ? c.journal : EMBED.journal; S.veille = fresh ? c.veille : EMBED.veille; S.analyse = c?.analyse && (!EMBED.analyse || c.analyse.generated > EMBED.analyse.generated) ? c.analyse : EMBED.analyse;")
 js = must(js, "const data = await (await fetch(url)).json();", "const data = JSON.parse(await net(url));")
 js = must(js, '  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});\n', "  desktopInit();\n")
 # installer + actualiser dans les réglages
@@ -49,13 +49,13 @@ async function refreshRemote(fromClick) {
     }
     if (!DESK?.childProcess) { if (fromClick) toast("Disponible dans l'app Mac installée"); return; }
     if (fromClick) toast("Actualisation…");
-    const [j, v] = await Promise.all([net(BASE + "journal.json"), net(BASE + "veille/latest.json")]);
-    const journal = JSON.parse(j), veille = JSON.parse(v);
+    const [j, v, an] = await Promise.all([net(BASE + "journal.json"), net(BASE + "veille/latest.json"), net(BASE + "analyse.json").catch(() => "null")]);
+    const journal = JSON.parse(j), veille = JSON.parse(v), analyse = JSON.parse(an);
     if (!Array.isArray(journal) || !veille.signals) throw new Error("format inattendu");
-    store.set("mac-cache", { at: new Date().toISOString(), journal, veille });
+    store.set("mac-cache", { at: new Date().toISOString(), journal, veille, analyse });
     const seen = new Set(store.get("mac-seen", [])), news = (veille.alerts || []).filter((a) => !seen.has(a.id + ":" + a.sev));
     { const ex = extra(), have = new Set(journal.map((r) => r.d)); let ch = false; for (const k of Object.keys(ex)) if (ex[k].synced && have.has(k)) { delete ex[k]; ch = true; } if (ch) store.set("mj-extra", ex); }
-    S.journal = journal; S.veille = veille; store.set("mac-seen", (veille.alerts || []).map((a) => a.id + ":" + a.sev));
+    S.journal = journal; S.veille = veille; if (analyse) S.analyse = analyse; store.set("mac-seen", (veille.alerts || []).map((a) => a.id + ":" + a.sev));
     if (news.length && (await DESK.permissions.state("notifications").catch(() => "")) === "granted") DESK.notification.show({ body: news.map((a) => a.title).join(" · ").slice(0, 280) }).catch(() => {});
     if (DESK.app?.dock) DESK.app.dock.setBadge((veille.alerts || []).length ? String(veille.alerts.length) : "").catch(() => {});
     if (fromClick) { closeSheet(); toast("Données à jour"); }
@@ -109,7 +109,7 @@ async function pushNote(rec) {
 window.onNoteSaved = pushNote;
 '''
 def jsonsafe(o): return json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-embed = {"journal": json.loads(rd("data/journal.json")), "veille": json.loads(rd("data/veille/latest.json"))}
+embed = {"journal": json.loads(rd("data/journal.json")), "veille": json.loads(rd("data/veille/latest.json")), "analyse": json.loads(rd("data/analyse.json"))}
 html = f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
