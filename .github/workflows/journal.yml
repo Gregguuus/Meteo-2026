@@ -1,0 +1,24 @@
+name: Journal
+on:
+  push:
+    branches: [main]
+    paths: [docs/data/journal_raw.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: journal
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/parse_journal.py
+      - run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          git add docs/data/journal.json
+          git diff --cached --quiet || (git commit -m "journal: mise à jour" && git pull --rebase && git push)
