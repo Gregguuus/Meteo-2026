@@ -124,7 +124,7 @@ async function viewToday() {
       <div class="hours">${hrs.map((x) => `<div><i>${new Date(x.t).getHours()} h</i><span>${cond(WMO(x.c))[0]}</span><b>${num(x.v)}°</b></div>`).join("")}</div>${seg}</div>`;
   } else {
     const l = allDays().at(-1);
-    hero = `<div class="hero"><div class="place">${I.pin}${esc(s.label)}</div><div class="now"><div><div class="temp">${num(l?.pm.t ?? l?.am.t)}°</div><div class="cond">Dernière note du journal · ${l ? l.d : ""}</div></div></div><div class="tip">Hors ligne : prévisions en direct indisponibles.</div>${seg}</div>`;
+    hero = `<div class="hero"><div class="place">${I.pin}${esc(s.label)}</div><div class="now"><div><div class="temp">${num(l?.pm.t ?? l?.am.t)}°</div><div class="cond">Dernière note du journal · ${l ? l.d : ""}</div></div></div><div class="tip">${window.canGrant?.() ? `<span>Météo en direct : <button class="lnk" data-a="remote">autoriser l'accès réseau de l'app</button></span>` : "Hors ligne : prévisions en direct indisponibles."}</div>${seg}</div>`;
   }
   let days = "";
   if (d) {
@@ -291,7 +291,7 @@ function saveAdd() {
   const c = [...document.querySelectorAll('#sheet [data-a="ctag"].on')].map((b) => b.dataset.v);
   const rec = { d, am: { t: v("am"), h: null, f: v("f"), c }, pm: { t: v("pm"), h: null, f: null, c }, raw: f.raw.value || "", away: false };
   if (rec.am.t == null && rec.pm.t == null) return toast("Saisis au moins une température");
-  const ex = extra(); ex[d] = rec; store.set("mj-extra", ex); closeSheet(); S.month = d.slice(0, 7); render(); toast("Note ajoutée");
+  const ex = extra(); ex[d] = rec; store.set("mj-extra", ex); closeSheet(); S.month = d.slice(0, 7); render(); toast("Note ajoutée"); window.onNoteSaved?.(rec);
 }
 function exportExtra() {
   const ex = Object.values(extra()).sort((a, b) => (a.d < b.d ? -1 : 1)); if (!ex.length) return toast("Rien à exporter");
