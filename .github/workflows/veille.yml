@@ -1,0 +1,47 @@
+name: Veille froid
+on:
+  schedule:
+    - cron: "10 9 * * *"
+    - cron: "50 16 * * *"
+    - cron: "10 21 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: veille
+  cancel-in-progress: false
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Analyse
+        run: python tools/veille.py
+      - name: Enregistrer les données
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          git add docs/data/veille
+          git diff --cached --quiet || (git commit -m "veille: mise à jour des données" && git pull --rebase && git push)
+      - name: Notifier (alertes nouvelles uniquement)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          gh label create alerte-froid --color 0b64c8 --description "Alerte veille froid" 2>/dev/null || true
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.request
+          out = json.load(open("docs/data/veille/outbox.json"))
+          for a in out:
+              title, body = a["title"], a["body"]
+              subprocess.run(["gh","issue","create","--title",f"❄️ {title}","--body",body+"\n\nVoir l'application, onglet Veille.","--label","alerte-froid"],check=False)
+              t = os.environ.get("NTFY_TOPIC")
+              if t:
+                  req = urllib.request.Request(f"https://ntfy.sh/{t}", data=body.encode(), headers={"Title": title.encode("utf-8").decode("latin-1","ignore"), "Tags": "snowflake"})
+                  try: urllib.request.urlopen(req, timeout=15)
+                  except Exception as e: print("ntfy:", e)
+          PY

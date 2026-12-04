@@ -1,0 +1,45 @@
+/* Météo Veille — styles propres à l'application (le reste vient de design-system/) */
+.sub { color: var(--text2); font-size: 15px; margin: -6px 4px 12px; }
+.hero .seg { margin-top: 12px; }
+.hero .placeline { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hero .live { font-size: 12px; opacity: .75; }
+.tip b { font-weight: 700; }
+.risk td, .risk th { white-space: nowrap; }
+.risk td:first-child { white-space: normal; }
+.cal-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 0; }
+.cal-head b { font-size: 17px; }
+.legend { display: flex; align-items: center; gap: 8px; padding: 0 16px 14px; font-size: 12px; color: var(--text2); }
+.legend i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--t-m10), var(--t-0), var(--t-6), var(--t-12), var(--t-20), var(--t-30), var(--t-40)); }
+.jrow { display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center; padding: 10px 16px; position: relative; width: 100%; background: none; border: 0; text-align: left; color: var(--text); }
+.jrow + .jrow::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; border-top: .5px solid var(--sep); }
+.jrow:active { background: var(--fill); }
+.jrow .d b { display: block; font-size: 17px; } .jrow .d small { font-size: 12px; color: var(--text2); text-transform: uppercase; }
+.jrow .n { font-size: 14px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jrow .n span { font-size: 17px; margin-right: 4px; }
+.jrow .t { display: flex; gap: 6px; align-items: center; }
+.jrow .t small { font-size: 11px; color: var(--text2); }
+.jrow.away .d small::after { content: " ·hors 95"; text-transform: none; }
+.legendrow { display: flex; gap: 14px; flex-wrap: wrap; padding: 4px 16px 12px; font-size: 12px; color: var(--text2); }
+.legendrow i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 12px 16px; font-size: 15px; }
+.kv span:nth-child(odd) { color: var(--text2); } .kv span:nth-child(even) { text-align: right; font-weight: 600; }
+.chk { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.chk.ok { background: rgba(49,170,53,.16); color: #1f7d24; } .chk.mid { background: rgba(245,138,7,.16); color: #b35f00; } .chk.info { background: var(--fill); color: var(--text2); }
+@media (prefers-color-scheme: dark) { .chk.ok { color: #6fdc74; } .chk.mid { color: #ffb14d; } }
+.srcrow .s { white-space: normal; }
+.pillrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.form { padding: 4px 0; } .form label { font-size: 13px; color: var(--text2); display: block; margin: 12px 4px 4px; }
+.form input[type=text], .form input[type=date], .form input[type=number], .form input[type=time] { width: 100%; border: 0; border-radius: var(--r-sm); padding: 12px; background: var(--card); outline: none; font-size: 17px; }
+.form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.status-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); padding: 10px 16px; }
+.pad .meter { margin-top: 8px; }
+.stale { color: var(--vig-3); font-weight: 600; }
+.lnk { border: 0; background: none; color: var(--accent); font: inherit; padding: 0; text-decoration: underline; }
+.form .row input { border: 0; background: none; text-align: right; font: inherit; color: var(--text); max-width: 55%; }
+.row .t { flex: 1; }
+.mt { margin-top: 12px; }
+.chips button.on[data-a=ctag] { background: var(--accent); color: #fff; }
+.row .main .t, .row .main .s { white-space: normal; overflow: visible; text-overflow: clip; }
+.vig-grid .vig { white-space: nowrap; }
+.tiles { grid-template-columns: repeat(2, 1fr) !important; }
