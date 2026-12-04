@@ -5,7 +5,7 @@ Journal météo 2025–2026 (Val-d'Oise / Paris) et veille des signaux de froid 
 ## Contenu
 - `docs/` — l'application (onglets Aujourd'hui, Veille, Journal, Bilan) ; `docs/design-system/` — jetons, composants, catalogue, `DESIGN.md`.
 - `tools/parse_journal.py` — texte brut du journal → `docs/data/journal.json`.
-- `tools/veille.py` + `tools/veille_config.json` — moteur de veille (Python, bibliothèque standard) : Open-Meteo (ECMWF IFS, GFS, ensembles, SEAS5), NOAA CPC (NAO, AO, Niño 3.4), Climate Reanalyzer (SST), Météo-France (vigilance). Écrit `docs/data/veille/*.json`.
+- `tools/veille.py` + `tools/veille_config.json` — moteur de veille (Python, bibliothèque standard) : Open-Meteo (ECMWF IFS, GFS, ensembles, SEAS5), NOAA CPC (NAO, AO, Niño 3.4), NOAA OISST via ERDDAP (SST), Météo-France (vigilance). Écrit `docs/data/veille/*.json`.
 - `.github/workflows/veille.yml` — exécution 3 fois par jour ; alerte par issue GitHub (et ntfy en option).
 - L'ancienne application React/Flask à la racine est conservée telle quelle.
 
@@ -26,4 +26,4 @@ Froid continental · configuration favorable à la neige · NAO/AO fortement né
 - Format CSV des prévisions GEFS NAO/AO non confirmé (lecture tolérante).
 
 ## Sources
-[ECMWF saisonnier](https://www.ecmwf.int/en/forecasts/documentation-and-support/seasonal) · [Met Office – NAO](https://www.metoffice.gov.uk/services/government/contingency-planners/seasonal-forecasts-and-climate-drivers-resources) · [Compendium SSW](https://essd.copernicus.org/articles/9/63/2017/) · [Baldwin et al. 2021](https://edwinpgerber.github.io/files/baldwin_etal-RG-2021.pdf) · [NOAA CPC](https://ftp.cpc.ncep.noaa.gov/cwlinks/) · [Open-Meteo](https://open-meteo.com/) · [Vigilance (Opendatasoft)](https://public.opendatasoft.com/explore/dataset/weatherref-france-vigilance-meteo-departement/) · [Climate Reanalyzer](https://climatereanalyzer.org/clim/sst_daily/) · [Copernicus](https://climate.copernicus.eu/) · [Météo-France](https://meteofrance.com/)
+[ECMWF saisonnier](https://www.ecmwf.int/en/forecasts/documentation-and-support/seasonal) · [Met Office – NAO](https://www.metoffice.gov.uk/services/government/contingency-planners/seasonal-forecasts-and-climate-drivers-resources) · [Compendium SSW](https://essd.copernicus.org/articles/9/63/2017/) · [Baldwin et al. 2021](https://edwinpgerber.github.io/files/baldwin_etal-RG-2021.pdf) · [NOAA CPC](https://ftp.cpc.ncep.noaa.gov/cwlinks/) · [Open-Meteo](https://open-meteo.com/) · [Vigilance (Opendatasoft)](https://public.opendatasoft.com/explore/dataset/weatherref-france-vigilance-meteo-departement/) · [NOAA OISST (ERDDAP)](https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180.html) · [Copernicus](https://climate.copernicus.eu/) · [Météo-France](https://meteofrance.com/)
