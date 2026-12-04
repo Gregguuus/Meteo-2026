@@ -185,20 +185,48 @@ def enso():
         if len(p) >= 10: rows.append((f"{p[0]}-{int(p[1]):02d}", float(p[9])))
     last = rows[-6:]; a = last[-1][1]
     state = "El Niño très fort" if a >= 2 else "El Niño fort" if a >= 1.5 else "El Niño" if a >= 0.5 else "La Niña forte" if a <= -1.5 else "La Niña" if a <= -0.5 else "neutre"
-    return {"nino34": [{"m": m, "a": v} for m, v in last], "anom": a, "state": state}
+    prev = rows[-24:-12]
+    return {"nino34": [{"m": m, "a": v} for m, v in last], "anom": a, "state": state,
+            "yr": [{"m": m, "a": v} for m, v in rows[-12:]], "yr_prev": [{"m": m, "a": v} for m, v in prev]}
+
+ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180.csv?sst"
+SST_BOX = "[(0.0)][(45.125):8:(59.125)][(-49.875):8:(-15.875)]"  # Atlantique Nord, grille 2°
+
+def _sst_series(t0, t1):
+    """Moyenne pondérée (cos lat) de la SST sur la boîte, tous les 7 jours de t0 à t1 inclus."""
+    txt = get("sst_erddap.csv", f"{ERDDAP}[({t0}T12:00:00Z):7:({t1}T12:00:00Z)]{SST_BOX}")
+    acc = {}
+    for line in txt.splitlines()[2:]:
+        c = line.split(",")
+        if len(c) < 5 or c[4] in ("", "NaN"): continue
+        w = math.cos(math.radians(float(c[2]))); a = acc.setdefault(c[0][:10], [0.0, 0.0]); a[0] += w * float(c[4]); a[1] += w
+    return [v[0] / v[1] for _, v in sorted(acc.items())], sorted(acc)
 
 def sst_atl():
-    j = jget("sst.json", "https://climatereanalyzer.org/clim/sst_daily/json/oisst2.1_natlan1_sst_day.json")
-    S = {s["name"]: s["data"] for s in j}
-    years = sorted(int(k) for k in S if re.fullmatch(r"\d{4}", k) and int(k) <= NOW.year)
-    y = years[-1]; cur = S[str(y)]
-    i = max(k for k, v in enumerate(cur) if v is not None)
-    age = (NOW.timetuple().tm_yday - 1 - i) + 366 * (NOW.year - y)
-    if age > 10: raise RuntimeError(f"série SST non à jour (dernière valeur {age} jours, année {y})")
-    mean_s, p2 = S["1982-2011 mean"], S["plus 2σ"]; sig = (p2[i] - mean_s[i]) / 2
-    an = lambda k: None if cur[k] is None else cur[k] - mean_s[k]
-    return {"d_index": i, "year": y, "sst": r1(cur[i]), "anom": round(an(i), 2), "z": round(an(i) / sig, 1), "anom_30d": round(an(i - 30), 2) if an(i - 30) is not None else None,
-            "series": [round(an(k), 2) for k in range(max(0, i - 89), i + 1) if an(k) is not None], "base": "1982-2011", "zone": "Atlantique Nord (OISST v2.1)"}
+    """SST Atlantique Nord : NOAA OISST v2.1 (ERDDAP), anomalie vs 1991-2020 calculée sur le même jour de l'année."""
+    from datetime import date, timedelta
+    last = get("sst_erddap.csv", f"{ERDDAP}[(last)]{SST_BOX.replace(':8:', ':80:')}").splitlines()[2].split(",")[0][:10]
+    d1 = date.fromisoformat(last); d0 = d1 - timedelta(days=91)
+    if (NOW.date() - d1).days > 20: raise RuntimeError(f"OISST non à jour (dernière date {last})")
+    cur, days = _sst_series(d0.isoformat(), d1.isoformat())
+    if len(cur) < 12: raise RuntimeError("OISST : série incomplète")
+    refs = []
+    for y in range(1991, 2021):
+        try:
+            dd = d0.replace(year=y)
+        except ValueError:
+            dd = d0.replace(year=y, day=28)
+        try:
+            v, _ = _sst_series(dd.isoformat(), (dd + timedelta(days=91)).isoformat())
+            if len(v) == len(cur): refs.append(v)
+        except Exception: pass
+    if len(refs) < 20: raise RuntimeError(f"OISST : climatologie incomplète ({len(refs)}/30 années)")
+    clim = [st.mean(r[k] for r in refs) for k in range(len(cur))]
+    anom = [c - m for c, m in zip(cur, clim)]
+    sd = st.pstdev([r[-1] - clim[-1] for r in refs]) or 0.3
+    return {"d_index": len(cur) - 1, "date": days[-1], "year": d1.year, "sst": r1(cur[-1]), "anom": round(anom[-1], 2), "z": round(anom[-1] / sd, 1),
+            "anom_30d": round(anom[-5], 2) if len(anom) >= 5 else None, "series": [round(x, 2) for x in anom], "step_days": 7,
+            "base": "1991-2020", "zone": "Atlantique Nord 45-60°N, 50-15°O (NOAA OISST v2.1)"}
 
 def strat():
     lats = [60] * 8 + [85] * 4; lons = [0, 45, 90, 135, 180, -135, -90, -45] + [0, 90, 180, -90]
