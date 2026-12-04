@@ -54,6 +54,7 @@ async function refreshRemote(fromClick) {
     if (!Array.isArray(journal) || !veille.signals) throw new Error("format inattendu");
     store.set("mac-cache", { at: new Date().toISOString(), journal, veille });
     const seen = new Set(store.get("mac-seen", [])), news = (veille.alerts || []).filter((a) => !seen.has(a.id + ":" + a.sev));
+    { const ex = extra(), have = new Set(journal.map((r) => r.d)); let ch = false; for (const k of Object.keys(ex)) if (ex[k].synced && have.has(k)) { delete ex[k]; ch = true; } if (ch) store.set("mj-extra", ex); }
     S.journal = journal; S.veille = veille; store.set("mac-seen", (veille.alerts || []).map((a) => a.id + ":" + a.sev));
     if (news.length && (await DESK.permissions.state("notifications").catch(() => "")) === "granted") DESK.notification.show({ body: news.map((a) => a.title).join(" · ").slice(0, 280) }).catch(() => {});
     if (DESK.app?.dock) DESK.app.dock.setBadge((veille.alerts || []).length ? String(veille.alerts.length) : "").catch(() => {});
@@ -77,6 +78,36 @@ async function desktopInit() {
 '''
 # remplace le setInterval de rechargement distant (load() local) pour ne pas écraser le cache
 js = must(js, "setInterval(async () => { if (document.visibilityState === \"visible\") { const old = S.veille?.generated; await load(); if (S.veille?.generated !== old && !S.sheet) render(); } }, 15 * 60 * 1000);", "")
+
+js += r'''
+/* ---- notes -> GitHub (journal_raw.txt) via la CLI gh de ton Mac, sinon sauvegarde locale */
+const WORD = { voile: "mitigé", nuageux: "nuageux", soleil: "soleil", pluie: "pluie", orage: "orage", neige: "neige", brouillard: "brouillard", vent: "vent", humide: "humide" };
+const noteLine = (r) => { const d = dt(r.d), n = (x) => (x == null ? "" : String(x).replace(".", ".")), tags = [...new Set([...(r.am.c || []), ...(r.pm.c || [])])].map((k) => WORD[k] || k).join(" ");
+  const t = r.am.t != null && r.pm.t != null ? `${n(r.am.t)} / ${n(r.pm.t)}` : n(r.am.t ?? r.pm.t); return `${d.getDate()} ${MOIS[d.getMonth()]} : ${t} ${[tags, r.raw].filter(Boolean).join(" ")}`.trim(); };
+const b64enc = (txt) => { const u = new TextEncoder().encode(txt); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const b64dec = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+window.canGrant = () => !!DESK?.fs && !DESK?.childProcess;
+async function pushNote(rec) {
+  const line = noteLine(rec), home = "~/Documents/meteo-veille-notes.txt";
+  try { if (DESK?.fs) await DESK.fs.appendFile(home, line + "\n", "utf8"); } catch {}
+  try {
+    if (!DESK?.fs) return toast("Note gardée dans cet écran seulement");
+    if (rec.d.slice(0, 4) !== "2026") return toast("Note locale (seule 2026 est synchronisée)");
+    if ((await DESK.permissions.state("full-access")) !== "granted") { await DESK.permissions.request(["full-access"]); if ((await DESK.permissions.state("full-access")) !== "granted") return toast("Note locale (accès refusé)"); }
+    const F = "repos/Gregguuus/Meteo-2026/contents/docs/data/journal_raw.txt", sh = (c) => DESK.childProcess.exec(c, { timeout: 40000, env: { PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" } });
+    const g = await sh(`gh api ${F}`); if (g.code !== 0) throw new Error((g.stderr || "gh").trim());
+    const f = JSON.parse(g.stdout); let txt = b64dec(f.content); if (!txt.endsWith("\n")) txt += "\n";
+    const head = line.split(" : ")[0] + " :", lines = txt.split("\n"), i2026 = lines.findIndex((l) => /^#\s*2026/.test(l));
+    const at = lines.findLastIndex((l, k) => k > i2026 && l.startsWith(head));
+    if (at >= 0) lines[at] = line; else { if (lines.at(-1) === "") lines.pop(); lines.push(line, ""); }
+    const p = await sh(`gh api -X PUT ${F} -f message='journal: ${rec.d}' -f sha='${f.sha}' -f content='${b64enc(lines.join("\n"))}'`);
+    if (p.code !== 0) throw new Error((p.stderr || "gh").trim());
+    const ex = extra(); if (ex[rec.d]) { ex[rec.d].synced = true; store.set("mj-extra", ex); }
+    toast("Note envoyée sur GitHub · l'app se mettra à jour dans ~1 min"); setTimeout(() => refreshRemote(false), 90000);
+  } catch (e) { console.error(e); toast("Note gardée sur ce Mac (GitHub : " + String(e.message).slice(0, 50) + ")"); }
+}
+window.onNoteSaved = pushNote;
+'''
 def jsonsafe(o): return json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 embed = {"journal": json.loads(rd("data/journal.json")), "veille": json.loads(rd("data/veille/latest.json"))}
 html = f"""<!DOCTYPE html>

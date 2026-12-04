@@ -92,8 +92,16 @@ def deterministic():
     return {"sites": out}
 
 ENS_KEY = re.compile(r"^(temperature_2m|snowfall|precipitation|temperature_850hPa)(?:_member(\d+))?_(ecmwf_ifs025_ensemble|ncep_gefs025)$")
+def calib():
+    """Écart habituel journal - modèle (Val-d'Oise), calculé par calibrate.py. Appliqué seulement s'il est net (|biais| >= 0,5 °C, >= 20 nuits froides)."""
+    try: b = json.loads((OUT.parent / "bias.json").read_text())
+    except Exception: return None
+    nc, bc = b.get("n_cold") or 0, b.get("bias_cold")
+    b["shift"] = round(bc * nc / (nc + 10), 2) if bc is not None and nc >= 20 and abs(bc) >= 0.5 else 0.0
+    return b
+
 def ensembles():
-    out = {}
+    out = {}; CAL = calib()
     for sid, s in SITES.items():
         url = "https://ensemble-api.open-meteo.com/v1/ensemble?" + qs(latitude=s["lat"], longitude=s["lon"], models="ecmwf_ifs025,gfs025", forecast_days=15, timezone="Europe/Paris",
               hourly="temperature_2m,snowfall,precipitation,temperature_850hPa")
@@ -114,18 +122,19 @@ def ensembles():
         pooled = {}
         for model, days in perm.items():
             for d, rows in days.items(): pooled.setdefault(d, []).extend(rows)
+        shift = CAL["shift"] if (CAL and sid == "vo") else 0.0
         def summarize(days):
             res = []
             for d in sorted(days)[:15]:
-                r = days[d]; tn = [x[0] for x in r]; tx = [x[1] for x in r]; sn = [x[2] for x in r]; t8 = [x[3] for x in r]
-                res.append({"d": d, "n": len(r), "tmin": [r1(quantile(tn, p)) for p in (.1, .5, .9)], "tmax": [r1(quantile(tx, p)) for p in (.1, .5, .9)],
+                r = days[d]; tn0 = [x[0] for x in r]; tn = [x + shift for x in tn0]; tx = [x[1] for x in r]; sn = [x[2] for x in r]; t8 = [x[3] for x in r]
+                res.append({"d": d, "n": len(r), "tmin": [r1(quantile(tn, p)) for p in (.1, .5, .9)], **({"tmin_raw": [r1(quantile(tn0, p)) for p in (.1, .5, .9)], "p_gel_raw": share(tn0, lambda x: x <= TH["frost_tmin"])} if shift else {}), "tmax": [r1(quantile(tx, p)) for p in (.1, .5, .9)],
                             "p_gel": share(tn, lambda x: x <= TH["frost_tmin"]), "p_gel3": share(tn, lambda x: x <= TH["hard_frost_tmin"]),
                             "p_nothaw": share(tx, lambda x: x is not None and x <= 0), "p_snow": share(sn, lambda x: x >= TH["snow_cm_day"]) if any(x is not None for x in sn) else None,
                             "p_t850": share(t8, lambda x: x <= TH["t850_cold"]) if any(x is not None for x in t8) else None})
             return res
         out[sid] = {"pool": summarize(pooled), "ecmwf": summarize(perm.get("ecmwf_ifs025_ensemble", {})), "gefs": summarize(perm.get("ncep_gefs025", {})),
                     "members": {k: len(next(iter(v.values()))) if v else 0 for k, v in perm.items()}}
-    return {"sites": out}
+    return {"sites": out, "calib": CAL}
 
 def seasonal():
     c = SITES["vo"]

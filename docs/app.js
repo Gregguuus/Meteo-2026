@@ -124,7 +124,7 @@ async function viewToday() {
       <div class="hours">${hrs.map((x) => `<div><i>${new Date(x.t).getHours()} h</i><span>${cond(WMO(x.c))[0]}</span><b>${num(x.v)}°</b></div>`).join("")}</div>${seg}</div>`;
   } else {
     const l = allDays().at(-1);
-    hero = `<div class="hero"><div class="place">${I.pin}${esc(s.label)}</div><div class="now"><div><div class="temp">${num(l?.pm.t ?? l?.am.t)}°</div><div class="cond">Dernière note du journal · ${l ? l.d : ""}</div></div></div><div class="tip">Hors ligne : prévisions en direct indisponibles.</div>${seg}</div>`;
+    hero = `<div class="hero"><div class="place">${I.pin}${esc(s.label)}</div><div class="now"><div><div class="temp">${num(l?.pm.t ?? l?.am.t)}°</div><div class="cond">Dernière note du journal · ${l ? l.d : ""}</div></div></div><div class="tip">${window.canGrant?.() ? `<span>Météo en direct : <button class="lnk" data-a="remote">autoriser l'accès réseau de l'app</button></span>` : "Hors ligne : prévisions en direct indisponibles."}</div>${seg}</div>`;
   }
   let days = "";
   if (d) {
@@ -180,6 +180,7 @@ function viewVeille() {
   <div class="sec">Indicateurs</div><div class="group">${list}</div>
   <p class="foot">Le score pondère ensembles 40 %, NAO/AO 15 %, vortex 15 %, jet 10 %, SEAS5 10 %, vigilance 10 %. ENSO et SST sont affichés pour contexte, sans poids.</p>
   <div class="sec">Minimales · 15 jours</div>${ensChart()}
+  ${(() => { const c = V.sections?.ens?.calib; if (!c) return ""; const sg = (x) => (x > 0 ? "+" : "") + num(x, 1); return `<div class="sec">Calibration sur ton journal</div><div class="card pad"><div class="kv"><span>Matin, toutes saisons (${c.n} jours)</span><span>${sg(c.bias_all)} °C</span><span>Nuits froides (${c.n_cold} jours)</span><span>${sg(c.bias_cold)} °C</span><span>Dispersion typique, nuits froides</span><span>± ${num(c.sd_cold, 1)} °C</span><span>Correction appliquée</span><span>${c.shift ? sg(c.shift) + " °C" : "aucune"}</span></div><p class="small" style="margin:10px 0 0">Écart moyen entre tes notes de ~5 h 40 (Domont) et le modèle ERA5 à la même heure : ${c.shift ? "assez net pour corriger les prévisions du Val-d'Oise." : "faible, donc les prévisions ne sont pas corrigées. Le modèle colle bien à tes relevés ; l'incertitude à retenir est la dispersion ci-dessus, surtout autour de 0 °C."} Tes notes ne sont pas des mesures de station : estimation approximative, et pas de calibration pour Paris (pas de relevés).</p></div>`; })()}
   <div class="sec">Depuis la dernière mise à jour</div><div class="card"><table class="cmp"><thead><tr><th></th><th>Avant</th><th>Maint.</th><th>Δ</th></tr></thead><tbody>${diff || '<tr><td colspan=4 class="muted">Première exécution : pas de comparaison.</td></tr>'}</tbody></table></div>
   ${runs ? `<div class="sec">Prévision vs prévision précédente</div><div class="card"><table class="cmp"><thead><tr><th>Tmin Val-d'Oise</th><th>Avant</th><th>Maint.</th><th>Δ</th></tr></thead><tbody>${runs}</tbody></table></div>` : ""}
   <div class="sec">À propos</div><div class="group"><button class="row" data-a="sources"><div class="ic" style="background:var(--vig-1)">✓</div><div class="main"><div class="t">Sources et vérification</div><div class="s">Ce qui est confirmé, ce qui reste incertain</div></div>${I.chev}</button><button class="row" data-a="alerts-info"><div class="ic" style="background:var(--vig-3)">🔔</div><div class="main"><div class="t">Alertes et seuils</div><div class="s">Quand et comment tu es prévenu</div></div>${I.chev}</button></div>`;
@@ -291,7 +292,7 @@ function saveAdd() {
   const c = [...document.querySelectorAll('#sheet [data-a="ctag"].on')].map((b) => b.dataset.v);
   const rec = { d, am: { t: v("am"), h: null, f: v("f"), c }, pm: { t: v("pm"), h: null, f: null, c }, raw: f.raw.value || "", away: false };
   if (rec.am.t == null && rec.pm.t == null) return toast("Saisis au moins une température");
-  const ex = extra(); ex[d] = rec; store.set("mj-extra", ex); closeSheet(); S.month = d.slice(0, 7); render(); toast("Note ajoutée");
+  const ex = extra(); ex[d] = rec; store.set("mj-extra", ex); closeSheet(); S.month = d.slice(0, 7); render(); toast("Note ajoutée"); window.onNoteSaved?.(rec);
 }
 function exportExtra() {
   const ex = Object.values(extra()).sort((a, b) => (a.d < b.d ? -1 : 1)); if (!ex.length) return toast("Rien à exporter");
