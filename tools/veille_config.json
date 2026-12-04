@@ -1,0 +1,32 @@
+{
+  "sites": {
+    "paris": {"label": "Paris", "lat": 48.8566, "lon": 2.3522},
+    "vo": {"label": "Val-d'Oise (Domont)", "lat": 49.0344, "lon": 2.3416}
+  },
+  "thresholds": {
+    "frost_tmin": 0.0,
+    "hard_frost_tmin": -3.0,
+    "snow_cm_day": 1.0,
+    "snow_prob_alert": 0.4,
+    "snow_tmin_max": 2.0,
+    "gel_prob_watch": 0.2,
+    "t850_cold": -5.0,
+    "continental_dir_min": 0,
+    "continental_dir_max": 110,
+    "continental_wind_kmh": 15,
+    "continental_t850": -3.0,
+    "continental_days": 2,
+    "wave_days": 3,
+    "wave_tmin_median": -2.0,
+    "wave_tmax_median": 4.0,
+    "nao_ao_strong_negative": -1.5,
+    "nao_ao_negative": -0.5,
+    "strat_u_weak_ms": 10.0,
+    "strat_u_watch_ms": 15.0,
+    "strat_dT_rise_K": 20.0,
+    "seas5_shift_alert_K": -0.8,
+    "seas5_cold_K": -0.3,
+    "vigilance_alert_level": 3
+  },
+  "weights": {"ens": 40, "jet": 10, "nao_ao": 15, "strat": 15, "seas5": 10, "vigilance": 10}
+}

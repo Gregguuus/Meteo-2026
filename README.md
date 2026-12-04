@@ -1,16 +1,29 @@
-# React + Vite
+# Météo Veille
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Journal météo 2025–2026 (Val-d'Oise / Paris) et veille des signaux de froid pour l'Île-de-France. Application web statique (PWA, sans build) dans `docs/`, design « Azur » (Golf iOS × Météo-France).
 
-Currently, two official plugins are available:
+## Contenu
+- `docs/` — l'application (onglets Aujourd'hui, Veille, Journal, Bilan) ; `docs/design-system/` — jetons, composants, catalogue, `DESIGN.md`.
+- `tools/parse_journal.py` — texte brut du journal → `docs/data/journal.json`.
+- `tools/veille.py` + `tools/veille_config.json` — moteur de veille (Python, bibliothèque standard) : Open-Meteo (ECMWF IFS, GFS, ensembles, SEAS5), NOAA CPC (NAO, AO, Niño 3.4), Climate Reanalyzer (SST), Météo-France (vigilance). Écrit `docs/data/veille/*.json`.
+- `.github/workflows/veille.yml` — exécution 3 fois par jour ; alerte par issue GitHub (et ntfy en option).
+- L'ancienne application React/Flask à la racine est conservée telle quelle.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Mise en route
+1. Fusionner la branche dans `main` (le workflow planifié ne tourne que sur la branche par défaut).
+2. Réglages → Pages → source : `main`, dossier `/docs`.
+3. Actions → « Veille froid » → Run workflow (première exécution ; renseigne notamment la SST).
+4. Option : secret `NTFY_TOPIC` pour une notification push via ntfy.sh.
 
-## React Compiler
+## Alertes (une seule fois, à l'apparition ou à l'aggravation)
+Froid continental · configuration favorable à la neige · NAO/AO fortement négatives · perturbation du vortex polaire · changement majeur SEAS5 · vigilance orange/rouge · possibilité de vague de froid.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Limites
+- Seuils = repères maison (`veille_config.json`), pas des seuils officiels.
+- Vortex : proxy à 30 hPa (critère WMO : 10 hPa).
+- Les modèles globaux ne résolvent pas l'îlot de chaleur urbain (Paris ≈ 2,5 °C plus doux la nuit).
+- Lien El Niño → hiver européen incertain.
+- Format CSV des prévisions GEFS NAO/AO non confirmé (lecture tolérante).
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Sources
+[ECMWF saisonnier](https://www.ecmwf.int/en/forecasts/documentation-and-support/seasonal) · [Met Office – NAO](https://www.metoffice.gov.uk/services/government/contingency-planners/seasonal-forecasts-and-climate-drivers-resources) · [Compendium SSW](https://essd.copernicus.org/articles/9/63/2017/) · [Baldwin et al. 2021](https://edwinpgerber.github.io/files/baldwin_etal-RG-2021.pdf) · [NOAA CPC](https://ftp.cpc.ncep.noaa.gov/cwlinks/) · [Open-Meteo](https://open-meteo.com/) · [Vigilance (Opendatasoft)](https://public.opendatasoft.com/explore/dataset/weatherref-france-vigilance-meteo-departement/) · [Climate Reanalyzer](https://climatereanalyzer.org/clim/sst_daily/) · [Copernicus](https://climate.copernicus.eu/) · [Météo-France](https://meteofrance.com/)

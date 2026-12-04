@@ -1,0 +1,58 @@
+/* ==========================================================================
+   AZUR — design system « Météo Signal »
+   Tokens. Hérite de Mon Golf (structure iOS : surfaces, séparateurs, rayons,
+   typographie système) et de Météo-France (bleu institutionnel, couleurs de
+   vigilance, échelle de températures). Clair + sombre automatiques.
+   ========================================================================== */
+:root {
+  /* ---- Primitives : bleus (identité Météo-France) ---- */
+  --az-blue-950: #04162b; --az-blue-900: #071e3a; --az-blue-800: #0a3a6b; --az-blue-700: #0b4f95;
+  --az-blue-600: #0b64c8; --az-blue-500: #2a86d8; --az-blue-400: #5aa9ff; --az-blue-200: #bcd9f7; --az-blue-100: #e3effc;
+
+  /* ---- Vigilance Météo-France (niveaux 1 → 4) ---- */
+  --vig-1: #31aa35;  /* vert   — pas de vigilance particulière */
+  --vig-2: #f6d700;  /* jaune  — soyez attentif */
+  --vig-3: #f58a07;  /* orange — soyez très vigilant */
+  --vig-4: #d4141c;  /* rouge  — vigilance absolue */
+  --vig-2-ink: #3a3000;
+
+  /* ---- Conditions ---- */
+  --c-soleil: #f5a623; --c-voile: #e9b44c; --c-nuageux: #8aa0b6; --c-pluie: #2f7fd6;
+  --c-orage: #6b4fbf; --c-neige: #7fc3ee; --c-brouillard: #a9b5c2; --c-vent: #4fb3bf;
+
+  /* ---- Échelle de températures (°C) : -10 → 40 ---- */
+  --t-m10: #5b2a86; --t-m5: #3a4fb5; --t-0: #3b88e0; --t-3: #5bb6f0; --t-6: #8fd5f0;
+  --t-9: #bfe8d8; --t-12: #dfeea0; --t-15: #f4e26a; --t-20: #f7b84a; --t-25: #f2872f;
+  --t-30: #e4552b; --t-35: #c4242b; --t-40: #8a1030;
+
+  /* ---- Typographie ---- */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --fs-large: 34px; --fs-title: 28px; --fs-title2: 22px; --fs-headline: 17px; --fs-body: 17px;
+  --fs-callout: 16px; --fs-sub: 15px; --fs-foot: 13px; --fs-cap: 12px; --fs-cap2: 11px; --fs-hero: 72px;
+
+  /* ---- Rayons / espacement (grille 4 pt) / mouvement ---- */
+  --r-xs: 8px; --r-sm: 12px; --r-btn: 14px; --r: 16px; --r-hero: 22px; --r-pill: 999px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --ease: cubic-bezier(.2, .8, .2, 1); --dur: .32s; --dur-fast: .12s;
+
+  /* ---- Sémantique : CLAIR ---- */
+  --bg: #eef2f7; --card: #ffffff; --card2: #f6f8fb; --text: #0b1c2c;
+  --text2: rgba(40, 60, 86, .68); --text3: rgba(40, 60, 86, .38);
+  --sep: rgba(40, 60, 86, .16); --fill: rgba(100, 120, 150, .12); --fill2: rgba(100, 120, 150, .22);
+  --accent: var(--az-blue-600); --accent-soft: rgba(11, 100, 200, .11); --ink: var(--az-blue-900);
+  --ok: var(--vig-1); --warn: var(--vig-3); --danger: var(--vig-4); --cold: #3b88e0; --hot: #e4552b;
+  --hero1: var(--az-blue-900); --hero2: var(--az-blue-700); --hero3: var(--az-blue-500);
+  --bar: rgba(244, 247, 251, .84);
+  --shadow: 0 1px 2px rgba(10, 30, 60, .05), 0 8px 24px rgba(10, 30, 60, .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000; --card: #121a24; --card2: #1b2633; --text: #f2f6fb;
+    --text2: rgba(220, 232, 247, .64); --text3: rgba(220, 232, 247, .32);
+    --sep: rgba(110, 135, 170, .34); --fill: rgba(120, 145, 180, .22); --fill2: rgba(120, 145, 180, .34);
+    --accent: var(--az-blue-400); --accent-soft: rgba(90, 169, 255, .16); --ink: #e3effc;
+    --cold: #6fb2ff; --hot: #ff7a52;
+    --hero1: var(--az-blue-950); --hero2: #0a3a6b; --hero3: #1d6fc0;
+    --bar: rgba(14, 20, 28, .82); --shadow: none;
+  }
+}

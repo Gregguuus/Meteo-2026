@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Azur — catalogue</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components.css"></head><body><main style="padding:16px;max-width:640px;margin:auto">
+<div class="lt"><div><div class="eyebrow">Design system</div><h1>Azur</h1></div></div>
+<div class="sec">Vigilance</div><div class="card" style="padding:14px;display:flex;gap:8px;flex-wrap:wrap"><span class="vig l1">vert</span><span class="vig l2">jaune</span><span class="vig l3">orange</span><span class="vig l4">rouge</span></div>
+<div class="sec">Températures</div><div class="card" style="padding:14px;display:flex;gap:6px;flex-wrap:wrap" id="t"></div>
+<div class="sec">Contrôles</div><div class="seg"><button class="on">Val-d'Oise</button><button>Paris</button></div><div class="chips"><button class="on">janv.</button><button>févr.</button></div>
+<div class="sec">Liste groupée</div><div class="group"><div class="row"><div class="main"><div class="t">Titre</div><div class="s">Sous-titre</div></div></div><div class="row"><div class="main"><div class="t">Autre ligne</div></div></div></div>
+<div class="sec">Alerte</div><div class="card alert cold"><div><b>Titre d'alerte</b><span>Détail</span></div></div>
+<div class="sec">Compteur de signal</div><span class="meter" data-l="2"><i></i><i></i><i></i><i></i></span>
+</main><script type="module">import{tempColor,tempInk}from"./tokens.js";document.getElementById("t").innerHTML=[-10,-5,0,5,10,15,20,25,30,35,40].map(t=>`<span class="tmp" style="--c:${tempColor(t)};--ink-c:${tempInk(t)}">${t}°</span>`).join("")</script></body></html>
