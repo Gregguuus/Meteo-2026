@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "id": "froid_continental",
+  "sev": 2,
+  "title": "Signal de froid continental",
+  "body": "Flux de nord-est/est à 850 hPa avec air froid sur ≥ 2 jours (J+2→J+10) et gel médian prévu en Val-d'Oise.",
+  "since": "2026-12-05T17:55+00:00",
+  "new": true
+ }
+]
