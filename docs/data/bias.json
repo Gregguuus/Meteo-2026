@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-08T21:19+00:00",
+ "generated": "2026-12-09T02:09+00:00",
  "site": "vo",
  "ref": "ERA5 (Open-Meteo archive) · heure ≈ celle de la note",
  "period": [
   "2025-01-03",
-  "2026-12-02"
+  "2026-12-03"
  ],
- "n": 467,
- "bias_all": 0.06,
+ "n": 468,
+ "bias_all": 0.05,
  "sd_all": 2.12,
  "n_cold": 99,
  "bias_cold": 0.25,
@@ -58,8 +58,8 @@
    "bias": -0.52
   },
   "12": {
-   "n": 23,
-   "bias": 0.16
+   "n": 24,
+   "bias": 0.11
   }
  }
 }
