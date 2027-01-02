@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "id": "neige_paris",
+  "sev": 2,
+  "title": "Configuration favorable à la neige — Paris",
+  "body": "≥ 40 % des membres avec ≥ 1 cm de neige/jour sur J+1→J+7.",
+  "since": "2027-01-02T16:12+00:00",
+  "new": true
+ },
+ {
+  "id": "neige_vo",
+  "sev": 2,
+  "title": "Configuration favorable à la neige — Val-d'Oise (Domont)",
+  "body": "≥ 40 % des membres avec ≥ 1 cm de neige/jour sur J+1→J+7.",
+  "since": "2027-01-02T16:12+00:00",
+  "new": true
+ }
+]
